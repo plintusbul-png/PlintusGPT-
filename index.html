@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111a2d"><meta name="description" content="PlintusGPT — компактный экспериментальный чат-бот">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<title>PlintusGPT</title>
+<style>
+:root{color-scheme:dark;--cyan:#54d9e8;--text:#edf5ff;--muted:#9aabc5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172746,#0b1020 55%);font:16px system-ui,sans-serif;color:var(--text);min-height:100vh}
+.app{max-width:850px;margin:auto;padding:18px 12px;display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:8px 4px 18px}
+.logo{width:58px;height:58px;object-fit:cover;border-radius:15px;border:1px solid #47627c}
+h1{font-size:23px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.status{margin-left:auto;font-size:11px;color:#8ee5b0;background:#15372d;padding:7px 9px;border-radius:20px}
+.panel{background:#111a2d;border:1px solid #263653;border-radius:20px;overflow:hidden;box-shadow:0 18px 55px #0005}
+.topline{padding:13px 16px;background:#17233a;border-bottom:1px solid #263653;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.mode{color:var(--cyan);font-weight:700}.chat{height:min(56vh,540px);min-height:300px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:90%;padding:12px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:#1b2942;border:1px solid #2b3d5e;border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:#16465a;border:1px solid #23758a;border-bottom-right-radius:5px}
+.controls{padding:13px;border-top:1px solid #263653;background:#121d32}
+.attachments{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button,.filelabel{border:1px solid #385171;background:#1a2b45;color:var(--text);padding:9px 11px;border-radius:12px;font:inherit;font-size:13px;cursor:pointer}
+button:hover,.filelabel:hover{border-color:var(--cyan)}input[type=file]{display:none}
+.inputrow{display:flex;gap:8px}input[type=text]{min-width:0;flex:1;background:#0c1425;border:1px solid #344966;border-radius:13px;padding:12px;color:var(--text);font:inherit}
+.send{background:#1b9ab0;border-color:#35c4d4;color:#04131a;font-weight:800}
+.cooling{display:none;margin:0 13px 13px;padding:12px;border:1px solid #236b78;background:#102d3b;border-radius:14px}
+.cooling.active{display:block}.coolhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#a9f2f5}
+.coolbar{height:7px;background:#254456;border-radius:10px;margin-top:9px;overflow:hidden}.coolbar span{display:block;width:75%;height:100%;background:linear-gradient(90deg,#34b9d2,#9cf7ee);border-radius:10px;animation:pulse 1.5s infinite alternate}
+@keyframes pulse{to{width:90%;opacity:.65}}footer{text-align:center;color:#71839f;font-size:11px;padding:12px}
+@media(max-width:520px){.msg{max-width:95%}.status{font-size:10px}}
+</style></head>
+<body><div class="app">
+<header><img class="logo" src="icons/icon-192.png" alt="PlintusGPT"><div><h1>PlintusGPT</h1><div class="sub">версия 0.2 • эконом-режим</div></div><div class="status">● локально</div></header>
+<main class="panel"><div class="topline"><span>Чат с Плинтусом</span><span class="mode" id="mode">🧠 Эконом-режим</span></div>
+<section class="chat" id="chat" aria-live="polite"><div class="msg bot">Йоу! Я PlintusGPT — слабенький, но стараюсь 😎 Задавай вопрос. Для фото и видео включу водянку!</div></section>
+<div class="cooling" id="cooling"><div class="coolhead"><strong>💧 Водяное охлаждение активно</strong><span id="coolLabel">Нагрузка: средняя</span></div><div class="coolbar"><span></span></div></div>
+<div class="controls"><div class="attachments">
+<label class="filelabel" for="photo">📷 Добавить фото</label><input id="photo" type="file" accept="image/*">
+<label class="filelabel" for="video">🎬 Добавить видео</label><input id="video" type="file" accept="video/*">
+<button id="clear" type="button">🗑 Очистить чат</button></div>
+<form class="inputrow" id="form"><input id="prompt" type="text" placeholder="Спроси что-нибудь..." autocomplete="off"><button class="send" type="submit">Отправить</button></form></div></main>
+<footer>Демо без подключения к настоящей ИИ-модели. Фото и видео пока не анализируются.</footer></div>
+<script>
+const chat=document.getElementById('chat'),box=document.getElementById('prompt');
+function add(t,w='bot'){let e=document.createElement('div');e.className='msg '+w;e.textContent=t;chat.appendChild(e);chat.scrollTop=chat.scrollHeight}
+function answer(q){let s=q.toLowerCase();
+if(/привет|здравств|хай|ку\b/.test(s))return'Привет! PlintusGPT на связи. Что делаем?';
+if(/кто ты|что ты/.test(s))return'Я PlintusGPT 0.2 — компактный экспериментальный чат-бот. Мозгов немного, зато обложка мощная.';
+if(/столица украины/.test(s))return'Столица Украины — Киев 🇺🇦';
+if(/столица франци/.test(s))return'Столица Франции — Париж 🇫🇷';
+if(/2\\s*\\+\\s*2|два плюс два/.test(s))return'4. Процессор не задымился 😎';
+if(/солари/.test(s))return'Солария! Могу помочь придумать ей историю, законы или географию.';
+if(/спасибо/.test(s))return'Пожалуйста! Плинтус всегда готов помочь.';
+return'Вопрос принят! Но мой экономный мозг пока не знает точного ответа. Попробуй спросить проще 🙂'}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();let q=box.value.trim();if(!q)return;add(q,'user');box.value='';setTimeout(()=>add(answer(q)),220)});
+function file(id,type){document.getElementById(id).addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;document.getElementById('mode').textContent='💧 Водянка: '+type;document.getElementById('cooling').classList.add('active');document.getElementById('coolLabel').textContent='Нагрузка: '+(type==='Фото'?'средняя':'высокая');add('Выбран файл: '+f.name+'. Водянка включена! В этой демо-версии я пока не распознаю содержимое файла.');})}
+file('photo','Фото');file('video','Видео');
+document.getElementById('clear').onclick=()=>{chat.innerHTML='';add('Чат очищен. PlintusGPT снова готов!')};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
